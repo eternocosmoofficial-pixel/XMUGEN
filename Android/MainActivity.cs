@@ -1,3 +1,4 @@
+using Path = System.IO.Path;
 using Android.App; using Android.OS; using Android.Content; using Android.Widget; using Android.Graphics; using MugenX;
 namespace MugenX.AndroidApp;
 [Activity(Label="MUGEN X",MainLauncher=true,Exported=true)]
