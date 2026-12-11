@@ -1,0 +1,13 @@
+using Android.App;using Android.OS;using Android.Views;using Android.Graphics;using Android.Content;using MugenX;
+namespace MugenX.AndroidApp;
+[Activity(Label="Teste gráfico",ScreenOrientation=Android.Content.PM.ScreenOrientation.Landscape)]
+public class PreviewActivity:Activity {protected override void OnCreate(Bundle? b){base.OnCreate(b);SetContentView(new Preview(this));}}
+public sealed class Preview:View {
+ readonly Paint paint=new();readonly Dictionary<int,string> fingers=new();readonly Bitmap sprite;readonly string[] keys={"X","Y","Z","A","B","C"};
+ public Preview(Context c):base(c){var pixels=new byte[64];for(int i=0;i<64;i++)pixels[i]=(byte)((i/8+i%8)%2+1);var palette=new byte[768];palette[3]=30;palette[4]=180;palette[5]=230;palette[6]=220;palette[7]=240;palette[8]=255;sprite=ToBitmap(new IndexedImage(8,8,pixels,palette));}
+ public static Bitmap ToBitmap(IndexedImage image){var colors=new int[image.Pixels.Length];for(int i=0;i<colors.Length;i++){int p=image.Pixels[i];colors[i]=p==0?0:unchecked((int)0xff000000)|(image.Palette[p*3]<<16)|(image.Palette[p*3+1]<<8)|image.Palette[p*3+2];}return Bitmap.CreateBitmap(colors,image.Width,image.Height,Bitmap.Config.Argb8888!);}
+ void Circle(Canvas c,float x,float y,float r,string key){paint.Color=fingers.ContainsValue(key)?Color.Cyan:Color.Rgb(32,60,83);c.DrawCircle(x,y,r,paint);paint.Color=Color.White;paint.TextSize=r*.8f;paint.TextAlign=Paint.Align.Center;c.DrawText(key,x,y+r*.25f,paint);}
+ protected override void OnDraw(Canvas c){base.OnDraw(c);c.DrawColor(Color.Rgb(9,14,24));float w=Width,h=Height,r=h*.075f;paint.Color=Color.White;paint.TextSize=h*.045f;paint.TextAlign=Paint.Align.Center;c.DrawText("MUGEN X • teste sintético",w/2,h*.12f,paint);paint.FilterBitmap=false;c.DrawBitmap(sprite,null,new RectF(w*.43f,h*.3f,w*.57f,h*.58f),paint);Circle(c,w*.12f,h*.58f,r,"↑");Circle(c,w*.12f,h*.84f,r,"↓");Circle(c,w*.06f,h*.71f,r,"←");Circle(c,w*.18f,h*.71f,r,"→");for(int i=0;i<6;i++)Circle(c,w*(.73f+.10f*(i%3)),h*(.65f+.19f*(i/3)),r,keys[i]);}
+ string Hit(float x,float y){float w=Width,h=Height,r=h*.075f;bool Near(float a,float b)=>Math.Pow(x-w*a,2)+Math.Pow(y-h*b,2)<=r*r;for(int i=0;i<6;i++)if(Near(.73f+.10f*(i%3),.65f+.19f*(i/3)))return keys[i];if(Near(.12f,.58f))return "↑";if(Near(.12f,.84f))return "↓";if(Near(.06f,.71f))return "←";if(Near(.18f,.71f))return "→";return "";}
+ public override bool OnTouchEvent(MotionEvent? e){if(e==null)return false;if(e.ActionMasked==MotionEventActions.Cancel||e.ActionMasked==MotionEventActions.Up)fingers.Clear();else{for(int i=0;i<e.PointerCount;i++){int id=e.GetPointerId(i);if(e.ActionMasked==MotionEventActions.PointerUp&&i==e.ActionIndex){fingers.Remove(id);continue;}fingers[id]=Hit(e.GetX(i),e.GetY(i));}}Invalidate();return true;}
+}
