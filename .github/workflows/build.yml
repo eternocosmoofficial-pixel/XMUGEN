@@ -15,16 +15,23 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
+
+      - name: Select .NET 10
+        run: |
+          VERSION=$(dotnet --list-sdks | awk '$1 ~ /^10\./ {print $1}' | sort -V | tail -1)
+          test -n "$VERSION"
+          printf '{"sdk":{"version":"%s","rollForward":"disable"}}\n' "$VERSION" > global.json
+          dotnet --version
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Prepare Android SDK
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
       - name: Install Android workload
         run: dotnet workload install android
@@ -40,7 +47,7 @@ jobs:
           mkdir -p dist
           apk=$(find Android/bin/Debug -name '*-Signed.apk' -print -quit)
           test -n "$apk"
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
           cp "$apk" dist/MugenX-alpha.apk
           sha256sum dist/MugenX-alpha.apk > dist/SHA256.txt
 
