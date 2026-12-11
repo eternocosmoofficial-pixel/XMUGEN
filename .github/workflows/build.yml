@@ -1,0 +1,47 @@
+name: MUGEN X Alpha APK
+
+on: [workflow_dispatch, push]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - run: sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+
+      - run: dotnet workload install android
+
+      - run: dotnet run --project Tests/Tests.csproj
+
+      - run: dotnet build Android/Android.csproj -c Debug -p:AndroidPackageFormats=apk
+
+      - name: Verify signed APK
+        run: |
+          mkdir -p dist
+          apk=$(find Android/bin/Debug -name '*-Signed.apk' -print -quit)
+          test -n "$apk"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify "$apk"
+          cp "$apk" dist/MugenX-alpha.apk
+          sha256sum dist/MugenX-alpha.apk > dist/SHA256.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MugenX-alpha
+          path: dist/
+          if-no-files-found: error
