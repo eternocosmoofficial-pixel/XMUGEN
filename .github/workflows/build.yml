@@ -7,8 +7,9 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
+
     steps:
       - uses: actions/checkout@v4
 
@@ -21,15 +22,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - name: Prepare Android SDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 
-      - run: sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+      - name: Install Android workload
+        run: dotnet workload install android
 
-      - run: dotnet workload install android
+      - name: Run tests
+        run: dotnet run --project Tests/Tests.csproj
 
-      - run: dotnet run --project Tests/Tests.csproj
-
-      - run: dotnet build Android/Android.csproj -c Debug -p:AndroidPackageFormats=apk
+      - name: Build APK
+        run: dotnet build Android/Android.csproj -c Debug -p:AndroidPackageFormats=apk
 
       - name: Verify signed APK
         run: |
