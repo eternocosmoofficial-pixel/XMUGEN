@@ -1,1 +1,29 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0-android</TargetFramework><OutputType>Exe</OutputType><ApplicationId>org.mugenx.player</ApplicationId><ApplicationTitle>MUGEN X</ApplicationTitle><ApplicationVersion>10</ApplicationVersion><ApplicationDisplayVersion>1.0-alpha</ApplicationDisplayVersion><SupportedOSPlatformVersion>23</SupportedOSPlatformVersion><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup><ItemGroup><ProjectReference Include="../Core/Core.csproj" /></ItemGroup></Project>
+
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <OutputType>Exe</OutputType>
+
+    <ApplicationId>org.mugenx.player</ApplicationId>
+    <ApplicationTitle>MUGEN X</ApplicationTitle>
+    <ApplicationVersion>11</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0.1-alpha</ApplicationDisplayVersion>
+
+    <SupportedOSPlatformVersion>23</SupportedOSPlatformVersion>
+
+    <RuntimeIdentifiers>android-arm;android-arm64</RuntimeIdentifiers>
+
+    <AndroidPackageFormats>apk</AndroidPackageFormats>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <AndroidUseSharedRuntime>false</AndroidUseSharedRuntime>
+
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Core/Core.csproj" />
+  </ItemGroup>
+
+</Project>
