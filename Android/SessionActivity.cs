@@ -1,4 +1,4 @@
-using Android.App;using Android.OS;using Android.Views;using Android.Graphics;using Android.Content;using MugenX;
+using Path = System.IO.Path;using Android.App;using Android.OS;using Android.Views;using Android.Graphics;using Android.Content;using MugenX;
 namespace MugenX.AndroidApp;
 [Activity(Label="Sessão experimental",ScreenOrientation=Android.Content.PM.ScreenOrientation.Landscape)]
 public sealed class SessionActivity:Activity {
